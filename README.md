@@ -85,7 +85,7 @@ AWDF_Exam/
 │   └── MediSlot.postman_collection.json
 ├── backend/
 │   ├── server.js                 ← Express app + middleware order + startup
-│   ├── seed.js                   ← sample doctors / patients (hashed passwords)
+│   ├── seed.js                   ← sample doctors / patients / appointments (hashed passwords)
 │   ├── .env.example
 │   ├── package.json
 │   ├── config/db.js              ← mongoose.connect()
@@ -169,7 +169,7 @@ AWDF_Exam/
 cd backend
 npm install
 copy .env.example .env        # then edit JWT_SECRET to any long random string
-npm run seed                  # creates doctors, patients and doctor logins (wipes old data!)
+npm run seed                  # creates doctors, patients and sample appointments (wipes old data!)
 npm start                     # http://localhost:5000/api/v1
 ```
 `npm run dev` restarts automatically when files change (`node --watch`).
@@ -187,7 +187,7 @@ Production build: `npm run build`, then `npm run preview` (serves `dist/` on htt
 ```powershell
 mongosh "mongodb://127.0.0.1:27017/medislot" --eval "db.doctors.countDocuments()"
 ```
-After seeding this prints `4`.
+After seeding this prints `8`.
 
 ### Environment variables
 
@@ -206,12 +206,25 @@ Created by `npm run seed`. Passwords are stored as bcrypt hashes.
 
 | Role | Email | Password | Notes |
 |---|---|---|---|
-| Patient | `patient@medislot.com` | `Patient@123` | Riya Sharma |
+| Patient | `patient@medislot.com` | `Patient@123` | Riya Sharma – 8 sample appointments, every status |
 | Patient | `patient2@medislot.com` | `Patient@123` | Karan Joshi (for ownership tests) |
-| Doctor | `asha.mehta@medislot.com` | `Doctor@123` | Cardiologist, ₹800, available |
+| Patient | `aarav.gupta@example.com`, `sneha.pillai@example.com`, `mohit.verma@example.com`, `pooja.trivedi@example.com`, `ishaan.bhatt@example.com`, `ananya.rao@example.com` | `Patient@123` | Extra patients that fill the doctors' registers |
+| Doctor | `asha.mehta@medislot.com` | `Doctor@123` | Cardiologist, ₹800, available – busiest register (5 patients today) |
 | Doctor | `rohan.patel@medislot.com` | `Doctor@123` | Dermatologist, ₹500, available |
 | Doctor | `neha.shah@medislot.com` | `Doctor@123` | Pediatrician, ₹650, available |
 | Doctor | `vikram.desai@medislot.com` | `Doctor@123` | Orthopedic Surgeon, ₹1200, **unavailable** |
+| Doctor | `priya.iyer@medislot.com` | `Doctor@123` | ENT Specialist, ₹600, available |
+| Doctor | `arjun.nair@medislot.com` | `Doctor@123` | General Physician, ₹400, available |
+| Doctor | `meera.kulkarni@medislot.com` | `Doctor@123` | Gynecologist, ₹900, available |
+| Doctor | `sameer.khan@medislot.com` | `Doctor@123` | Neurologist, ₹1500, available |
+
+### Sample appointments
+The seed also creates **30 appointments** with dates counted from the day you run it, so the data always looks current:
+- **Past visits** (up to 21 days ago) are `completed` or `cancelled`.
+- **Today's visits** are in progress (`booked`, `checked-in`, `in-consultation`, `completed`).
+- **Upcoming visits** (next 1–14 days) are `booked`, with a few `cancelled`.
+
+Fees follow the same rule as the API (video = 80% of the fee). Upcoming dates stay within 14 days, so they never clash with `npm run test:api`, which books 30+ days ahead. Run `npm run seed` again at any time to reset everything.
 
 These are development-only credentials. Never use them in production.
 
