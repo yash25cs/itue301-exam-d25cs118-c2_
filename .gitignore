@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Environment files – NEVER commit real secrets (the .env.example files ARE committed)
+.env
+.env.*
+!.env.example
+
+# Build output
+frontend/dist/
+frontend/dist-*/
+
+# Logs and OS / editor files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
