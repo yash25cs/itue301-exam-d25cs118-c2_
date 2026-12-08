@@ -325,7 +325,7 @@ All three use `timestamps: true`.
 | `LoginPage.jsx` | Login, plus patient registration (phone locked to 10 digits in `handleChange`). |
 | `App.jsx` page transition | `<div key={location.pathname} className="page-transition">` around `<Routes>`. A new key on every navigation remounts the div, so the CSS `page-enter` keyframe animation replays. |
 | `BookAppointmentPage.jsx` | Controlled form built from radio inputs (doctor, time slot, visit type) and a date picker. All four are read from one `formData` state object. The appointment slip shows the live fee, derived during render. |
-| `MyAppointmentsPage.jsx` | Fetches once with the JWT; loading, empty and error states; two combined client-side filters; cancel updates state from the response. |
+| `MyAppointmentsPage.jsx` | Fetches once with the JWT; loading, empty and error states; two combined client-side filters; cancel updates state from the response. An overview (next visit card with "Today / In N days", plus upcoming, completed, doctors seen and completed fees) and the Upcoming / History sections are all derived from the same state, with no extra requests. |
 | `DoctorPanel.jsx` | Lazy-loaded. Availability switch (`role="switch"`), a strip of status counts, and an appointment register with a "next step" button per appointment. |
 | `services/api.js` | One Axios instance plus one function per endpoint; `isUnauthorized()` and `getErrorMessage()` helpers. |
 
@@ -372,20 +372,20 @@ The "before" build was made by temporarily replacing the `lazy()` line with a no
 
 | Build | JS files produced | Main bundle `index-*.js` | Main gzip | DoctorPanel chunk |
 |---|---|---|---|---|
-| **Before** (normal import) | 1 | **344.11 kB** | **110.62 kB** | – (inside the main bundle) |
-| **After** (`React.lazy`) | 2 | **341.26 kB** | **110.41 kB** | `DoctorPanel-*.js` **4.87 kB** (gzip 1.75 kB) |
-| **Difference** | +1 chunk | **−2.85 kB (−0.8%)** | **−0.21 kB** | downloaded only by doctors |
+| **Before** (normal import) | 1 | **347.55 kB** | **111.33 kB** | – (inside the main bundle) |
+| **After** (`React.lazy`) | 2 | **344.70 kB** | **111.14 kB** | `DoctorPanel-*.js` **4.87 kB** (gzip 1.75 kB) |
+| **Difference** | +1 chunk | **−2.85 kB (−0.8%)** | **−0.19 kB** | downloaded only by doctors |
 
 Raw "after" output:
 ```
 dist/index.html                        0.57 kB │ gzip:   0.34 kB
 (… 84 self-hosted font files (.woff/.woff2) from @fontsource omitted …)
-dist/assets/index-jqungKJM.css        34.82 kB │ gzip:   6.50 kB
-dist/assets/DoctorPanel-Bb6FKDmh.js    4.87 kB │ gzip:   1.75 kB
-dist/assets/index-DSddwlEx.js        341.26 kB │ gzip: 110.41 kB
+dist/assets/index-r-Uc862E.css        38.17 kB │ gzip:   7.06 kB
+dist/assets/DoctorPanel-DGJHcPrw.js    4.87 kB │ gzip:   1.75 kB
+dist/assets/index-CDPrsn4l.js        344.70 kB │ gzip: 111.14 kB
 ```
 
-**Interpretation:** the split works. DoctorPanel is a separate file, and patients never download it. The saving is small here because DoctorPanel itself is small; most of the 341 kB is React, React Router and Axios, which every page needs. The separate chunk (4.87 kB) is a little larger than the amount removed from the main bundle (2.85 kB), because a split chunk carries its own module wrapper and import code. The technique pays off when the lazily loaded part is large (charts, editors, admin dashboards). The same pattern then keeps the first load fast for the majority of users.
+**Interpretation:** the split works. DoctorPanel is a separate file, and patients never download it. The saving is small here because DoctorPanel itself is small; most of the 345 kB is React, React Router and Axios, which every page needs. The separate chunk (4.87 kB) is a little larger than the amount removed from the main bundle (2.85 kB), because a split chunk carries its own module wrapper and import code. The technique pays off when the lazily loaded part is large (charts, editors, admin dashboards). The same pattern then keeps the first load fast for the majority of users.
 
 ### How to reproduce the "before" measurement yourself
 1. In `frontend/src/App.jsx`, temporarily replace the lazy line with a normal import:

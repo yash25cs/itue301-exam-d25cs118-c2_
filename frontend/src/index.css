@@ -985,6 +985,218 @@ button:focus-visible,
   gap: 18px;
 }
 
+/* ---------- My appointments: overview ---------- */
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* The next visit = a navy "appointment slip" with a faint grid like the page */
+.next-visit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 28px;
+  border-radius: var(--radius-lg);
+  color: #e6eef8;
+  background-color: var(--ink);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* a teal strip down the left edge */
+.next-visit::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--teal);
+}
+
+.next-visit-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.next-visit-label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8fd3cb;
+}
+
+.next-visit-when {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--teal);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.next-visit h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  line-height: 1.1;
+}
+
+.next-visit-specialty {
+  margin: 4px 0 20px;
+  color: #a9b8cc;
+}
+
+.next-visit-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.next-visit-meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px 12px 0;
+}
+
+.next-visit-meta > div + div {
+  padding-left: 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.next-visit-meta span {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a9ab0;
+}
+
+.next-visit-meta strong {
+  font-weight: 500;
+  color: #fff;
+}
+
+.next-visit-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.next-visit-foot p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #a9b8cc;
+}
+
+/* the badge needs a light background to read well on navy */
+.next-visit .status-badge {
+  background: #fff;
+}
+
+.next-visit-empty {
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+}
+
+.next-visit-empty .next-visit-specialty {
+  margin-bottom: 16px;
+}
+
+/* Four numbers in a 2 x 2 sheet split by hairlines */
+.stat-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.stat-sheet > div {
+  display: flex;
+  flex-direction: column-reverse; /* number on top, label underneath */
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 20px;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.stat-sheet > div:nth-child(2n) {
+  border-right: none;
+}
+
+.stat-sheet > div:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+
+.stat-sheet dt {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.stat-sheet dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 2.3rem;
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+/* ---------- My appointments: sections ---------- */
+.list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+/* a hairline that runs from the title to the right edge */
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule-strong);
+}
+
+.section-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--wash-blue);
+  color: var(--blue);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 /* Appointment card = a ticket with a stub on the left and a perforated edge */
 .ticket {
   position: relative;
@@ -1064,9 +1276,10 @@ button:focus-visible,
 
 .ticket-top {
   display: flex;
+  flex-wrap: wrap; /* on narrow cards the tags move under the number instead of overflowing */
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
 }
 
 .appointment-no {
@@ -1403,7 +1616,8 @@ button:focus-visible,
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .auth-layout,
-  .booking-layout {
+  .booking-layout,
+  .overview {
     grid-template-columns: 1fr;
   }
 
@@ -1432,6 +1646,39 @@ button:focus-visible,
 @media (max-width: 680px) {
   h1 {
     font-size: 2rem;
+  }
+
+  .next-visit {
+    padding: 22px 20px 22px 24px;
+  }
+
+  /* date on its own row, time + visit side by side underneath */
+  .next-visit-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .next-visit-meta > div:first-child {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .next-visit-meta > div:nth-child(2) {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .next-visit-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .stat-sheet > div {
+    padding: 16px;
+  }
+
+  .stat-sheet dd {
+    font-size: 1.9rem;
   }
 
   .container {
