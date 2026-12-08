@@ -27,7 +27,8 @@ Patients register, browse doctors, and book, filter and cancel appointments. Doc
 ## Features
 
 **Patients**
-- Register (always as *patient*) and log in with JWT.
+- Register (always as *patient*) and log in with JWT. The phone field accepts digits only, is limited to exactly 10 digits (a pasted `+91` or leading `0` is stripped), and shows a live `n/10 digits` counter.
+- A short fade-and-slide transition (350 ms, pure CSS) plays when moving between pages, and a fade plays when switching between the Login and Register tabs. It is turned off automatically for users who choose "reduce motion" in their operating system.
 - See every doctor's specialization, consultation fee and availability.
 - Book an appointment with a controlled form: doctor, date, one of 8 time slots, in-person or video. The payable fee updates live, and video costs 80%.
 - See their own appointments as cards with coloured status badges and a VIDEO tag, and filter by status **and** visit type at the same time, without calling the server again.
@@ -295,7 +296,8 @@ All three use `timestamps: true`.
 | `NavBar.jsx` | Role-based `<Link>`s, logout, and a responsive menu toggle. |
 | `AppointmentCard.jsx` | Presentational card: DD/MM/YYYY date, `STATUS_COLORS` map, VIDEO tag, Cancel only when booked → `onCancel(appointmentNo)`. |
 | `ConfirmDialog.jsx` | Modal shown before cancellation. |
-| `LoginPage.jsx` | Login, plus patient registration. |
+| `LoginPage.jsx` | Login, plus patient registration (phone locked to 10 digits in `handleChange`). |
+| `App.jsx` page transition | `<div key={location.pathname} className="page-transition">` around `<Routes>`. A new key on every navigation remounts the div, so the CSS `page-enter` keyframe animation replays. |
 | `BookAppointmentPage.jsx` | Doctor directory with availability, a controlled form, slot buttons, and a live fee derived during render. |
 | `MyAppointmentsPage.jsx` | Fetches once with the JWT; loading, empty and error states; two combined client-side filters; cancel updates state from the response. |
 | `DoctorPanel.jsx` | Lazy-loaded. Availability toggle, status counts, and a "next status" button per appointment. |
@@ -344,19 +346,19 @@ The "before" build was made by temporarily replacing the `lazy()` line with a no
 
 | Build | JS files produced | Main bundle `index-*.js` | Main gzip | DoctorPanel chunk |
 |---|---|---|---|---|
-| **Before** (normal import) | 1 | **339.94 kB** | **109.29 kB** | – (inside the main bundle) |
-| **After** (`React.lazy`) | 2 | **336.95 kB** | **109.08 kB** | `DoctorPanel-*.js` **5.01 kB** (gzip 1.75 kB) |
+| **Before** (normal import) | 1 | **340.49 kB** | **109.47 kB** | – (inside the main bundle) |
+| **After** (`React.lazy`) | 2 | **337.50 kB** | **109.26 kB** | `DoctorPanel-*.js` **5.01 kB** (gzip 1.75 kB) |
 | **Difference** | +1 chunk | **−2.99 kB (−0.9%)** | **−0.21 kB** | downloaded only by doctors |
 
 Raw "after" output:
 ```
 dist/index.html                        0.57 kB │ gzip:   0.34 kB
-dist/assets/index-CVBqdxKo.css        11.62 kB │ gzip:   2.91 kB
-dist/assets/DoctorPanel-MPI3bxTI.js    5.01 kB │ gzip:   1.75 kB
-dist/assets/index-ir1_gf7z.js        336.95 kB │ gzip: 109.08 kB
+dist/assets/index-D6WserbQ.css        12.07 kB │ gzip:   3.04 kB
+dist/assets/DoctorPanel-CLSchIRU.js    5.01 kB │ gzip:   1.75 kB
+dist/assets/index-BF0gw1do.js        337.50 kB │ gzip: 109.26 kB
 ```
 
-**Interpretation:** the split works. DoctorPanel is a separate file, and patients never download it. The saving is small here because DoctorPanel itself is small; most of the 337 kB is React, React Router and Axios, which every page needs. The separate chunk (5.01 kB) is a little larger than the amount removed from the main bundle (2.99 kB), because a split chunk carries its own module wrapper and import code. The technique pays off when the lazily loaded part is large (charts, editors, admin dashboards). The same pattern then keeps the first load fast for the majority of users.
+**Interpretation:** the split works. DoctorPanel is a separate file, and patients never download it. The saving is small here because DoctorPanel itself is small; most of the 337.5 kB is React, React Router and Axios, which every page needs. The separate chunk (5.01 kB) is a little larger than the amount removed from the main bundle (2.99 kB), because a split chunk carries its own module wrapper and import code. The technique pays off when the lazily loaded part is large (charts, editors, admin dashboards). The same pattern then keeps the first load fast for the majority of users.
 
 ### How to reproduce the "before" measurement yourself
 1. In `frontend/src/App.jsx`, temporarily replace the lazy line with a normal import:

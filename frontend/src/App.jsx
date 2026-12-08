@@ -1,6 +1,6 @@
 // App.jsx – the route table of the application.
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import NavBar from './components/NavBar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -13,10 +13,16 @@ import MyAppointmentsPage from './pages/MyAppointmentsPage.jsx';
 const DoctorPanel = lazy(() => import('./pages/DoctorPanel.jsx'));
 
 export default function App() {
+  const location = useLocation();
+
   return (
     <div className="app-shell">
       <NavBar />
       <main className="container">
+        {/* PAGE TRANSITION: the key changes on every navigation, so React mounts a
+            fresh <div> and the CSS "page-enter" animation (fade + slide up) plays again.
+            Pure CSS – no animation library needed. */}
+        <div key={location.pathname} className="page-transition">
         <Routes>
           <Route path="/" element={<LoginPage />} />
 
@@ -54,6 +60,7 @@ export default function App() {
           {/* Any unknown URL goes back to the login page */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </div>
       </main>
     </div>
   );

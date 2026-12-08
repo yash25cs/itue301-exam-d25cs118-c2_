@@ -860,6 +860,57 @@ button:focus-visible {
   margin: 0;
 }
 
+/* ---------- Page transitions ---------- */
+/* Plays every time App.jsx mounts a new .page-transition div (on each route change).
+   fill-mode "backwards" applies the start frame during the delay and leaves NO
+   transform behind afterwards, so fixed dialogs and sticky forms keep working. */
+.page-transition {
+  animation: page-enter 0.35s ease-out backwards;
+}
+
+/* Softer fade when switching between the Login and Register tabs. */
+.fade-switch {
+  animation: fade-in 0.25s ease-out backwards;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Users who ask their OS for less motion get no animation. */
+@media (prefers-reduced-motion: reduce) {
+  .page-transition,
+  .fade-switch {
+    animation: none;
+  }
+}
+
+/* Small helper text under an input (e.g. "7/10 digits"). */
+.field-hint {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.field-hint.ok {
+  color: var(--color-success-text);
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .booking-layout,

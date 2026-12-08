@@ -28,7 +28,19 @@ export default function LoginPage() {
 
   // One change handler for every input: the input's "name" says which field to update.
   function handleChange(event) {
-    const { name, value } = event.target;
+    const { name } = event.target;
+    let { value } = event.target;
+
+    // Phone is locked to digits only, and never more than 10 of them.
+    // Letters, spaces, "+" etc. are removed as you type (or paste).
+    if (name === 'phone') {
+      let digits = value.replace(/\D/g, '');
+      // A pasted "+91 98765 43210" or "098765 43210": drop the country code / leading 0.
+      if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+      if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+      value = digits.slice(0, 10);
+    }
+
     setFormData({ ...formData, [name]: value });
   }
 
@@ -40,6 +52,13 @@ export default function LoginPage() {
   async function handleSubmit(event) {
     event.preventDefault(); // stop the browser from reloading the page
     setError('');
+
+    // Registration needs a complete 10-digit phone number (used for SMS reminders).
+    if (mode === 'register' && formData.phone.length !== 10) {
+      setError('Phone number must be exactly 10 digits.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -50,7 +69,7 @@ export default function LoginPage() {
               name: formData.name,
               email: formData.email,
               password: formData.password,
-              phone: formData.phone || undefined,
+              phone: formData.phone,
             });
 
       login(result.token, result.user); // save in AuthContext + localStorage
@@ -99,7 +118,8 @@ export default function LoginPage() {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="form">
+        {/* key={mode} remounts the form when switching Login/Register, so its fade-in replays */}
+        <form key={mode} onSubmit={handleSubmit} className="form fade-switch">
           {mode === 'register' && (
             <label className="field">
               <span>Full name</span>
@@ -136,14 +156,22 @@ export default function LoginPage() {
 
           {mode === 'register' && (
             <label className="field">
-              <span>Phone (10 digits, optional)</span>
+              <span>Phone number</span>
               <input
+                type="tel"
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
                 inputMode="numeric"
+                pattern="[0-9]{10}"
+                title="Enter exactly 10 digits"
+                required
+                autoComplete="tel-national"
                 placeholder="9876543210"
               />
+              <small className={formData.phone.length === 10 ? 'field-hint ok' : 'field-hint'}>
+                {formData.phone.length}/10 digits
+              </small>
             </label>
           )}
 
