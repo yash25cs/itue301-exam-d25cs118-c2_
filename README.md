@@ -60,7 +60,7 @@ The interface uses a **"clinic paper"** style instead of a generic dashboard tem
 - **Appointment cards** are tickets: a stub with the day and time, a perforated edge, and a status tag tinted from the `STATUS_COLORS` map.
 - **Booking page:** three numbered steps (doctor, date and time, visit type) built from real radio inputs, next to an **appointment slip** that works like a receipt. It shows the consultation fee, the video reduction and the payable total.
 - **Doctor Panel:** an on/off availability switch, one strip of status counts, and an appointment register table.
-- **Login page:** shows the clinic's actual daily slot timetable instead of marketing filler.
+- **Login page:** four patient benefits with line icons (three-step booking, video visits at 80% of the fee, online cancellation, specialties). Each one describes a real feature of the app; there are no invented statistics or reviews.
 - **No gradients or glass effects.** Rounded corners and shadows are kept subtle.
 
 ## Technology stack
@@ -372,20 +372,20 @@ The "before" build was made by temporarily replacing the `lazy()` line with a no
 
 | Build | JS files produced | Main bundle `index-*.js` | Main gzip | DoctorPanel chunk |
 |---|---|---|---|---|
-| **Before** (normal import) | 1 | **342.91 kB** | **110.08 kB** | – (inside the main bundle) |
-| **After** (`React.lazy`) | 2 | **340.06 kB** | **109.86 kB** | `DoctorPanel-*.js` **4.87 kB** (gzip 1.75 kB) |
-| **Difference** | +1 chunk | **−2.85 kB (−0.8%)** | **−0.22 kB** | downloaded only by doctors |
+| **Before** (normal import) | 1 | **344.11 kB** | **110.62 kB** | – (inside the main bundle) |
+| **After** (`React.lazy`) | 2 | **341.26 kB** | **110.41 kB** | `DoctorPanel-*.js` **4.87 kB** (gzip 1.75 kB) |
+| **Difference** | +1 chunk | **−2.85 kB (−0.8%)** | **−0.21 kB** | downloaded only by doctors |
 
 Raw "after" output:
 ```
 dist/index.html                        0.57 kB │ gzip:   0.34 kB
 (… 84 self-hosted font files (.woff/.woff2) from @fontsource omitted …)
-dist/assets/index-DkCHrwFf.css        34.67 kB │ gzip:   6.45 kB
-dist/assets/DoctorPanel-B3Y0LJ53.js    4.87 kB │ gzip:   1.75 kB
-dist/assets/index-T20Zmx8P.js        340.06 kB │ gzip: 109.86 kB
+dist/assets/index-jqungKJM.css        34.82 kB │ gzip:   6.50 kB
+dist/assets/DoctorPanel-Bb6FKDmh.js    4.87 kB │ gzip:   1.75 kB
+dist/assets/index-DSddwlEx.js        341.26 kB │ gzip: 110.41 kB
 ```
 
-**Interpretation:** the split works. DoctorPanel is a separate file, and patients never download it. The saving is small here because DoctorPanel itself is small; most of the 340 kB is React, React Router and Axios, which every page needs. The separate chunk (4.87 kB) is a little larger than the amount removed from the main bundle (2.85 kB), because a split chunk carries its own module wrapper and import code. The technique pays off when the lazily loaded part is large (charts, editors, admin dashboards). The same pattern then keeps the first load fast for the majority of users.
+**Interpretation:** the split works. DoctorPanel is a separate file, and patients never download it. The saving is small here because DoctorPanel itself is small; most of the 341 kB is React, React Router and Axios, which every page needs. The separate chunk (4.87 kB) is a little larger than the amount removed from the main bundle (2.85 kB), because a split chunk carries its own module wrapper and import code. The technique pays off when the lazily loaded part is large (charts, editors, admin dashboards). The same pattern then keeps the first load fast for the majority of users.
 
 ### How to reproduce the "before" measurement yourself
 1. In `frontend/src/App.jsx`, temporarily replace the lazy line with a normal import:

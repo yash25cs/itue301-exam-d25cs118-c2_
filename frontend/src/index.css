@@ -540,56 +540,65 @@ button:focus-visible,
   color: var(--ink-2);
 }
 
-/* The clinic's real daily timetable shown like a board */
-.slot-board {
-  max-width: 460px;
+/* Why patients should book – a 2 x 2 sheet split by hairlines */
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 600px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-lg);
   background: var(--surface);
   overflow: hidden;
 }
 
-.slot-board-head {
+.benefit {
   display: flex;
-  justify-content: space-between;
-  padding: 10px 16px;
-  background: var(--ink);
-  color: #dbe6f3;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.slot-board ol {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.slot-board li {
-  padding: 14px 0;
-  text-align: center;
-  font-family: var(--mono);
-  font-size: 1rem;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
   border-right: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
+  transition: background-color 0.2s ease;
 }
 
-.slot-board li:nth-child(4n) {
+.benefit:nth-child(2n) {
   border-right: none;
 }
 
-.slot-board li:nth-last-child(-n + 4) {
+.benefit:nth-last-child(-n + 2) {
   border-bottom: none;
 }
 
-.slot-board-foot {
-  margin: 12px 0 0;
-  font-size: 0.85rem;
-  color: var(--ink-3);
+.benefit:hover {
+  background: var(--paper);
+}
+
+.benefit-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--teal-wash);
+  color: var(--teal);
+}
+
+.benefit h3 {
+  margin: 0 0 4px;
+  font-family: var(--sans);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.benefit p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
 .auth-card {
@@ -1469,29 +1478,45 @@ button:focus-visible,
     margin: 8px 0 0;
   }
 
-  .slot-grid,
-  .slot-board ol {
+  .slot-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .slot:nth-child(4n),
-  .slot-board li:nth-child(4n) {
+  .slot:nth-child(4n) {
     border-right: 1px solid var(--rule);
   }
 
-  .slot:nth-child(2n),
-  .slot-board li:nth-child(2n) {
+  .slot:nth-child(2n) {
     border-right: none;
   }
 
-  .slot:nth-last-child(-n + 4),
-  .slot-board li:nth-last-child(-n + 4) {
+  .slot:nth-last-child(-n + 4) {
     border-bottom: 1px solid var(--rule);
   }
 
-  .slot:nth-last-child(-n + 2),
-  .slot-board li:nth-last-child(-n + 2) {
+  .slot:nth-last-child(-n + 2) {
     border-bottom: none;
+  }
+
+  /* Benefits: one column, so every item except the last gets a bottom rule */
+  .benefits {
+    grid-template-columns: 1fr;
+  }
+
+  .benefit,
+  .benefit:nth-child(2n) {
+    flex-direction: row;
+    gap: 14px;
+    padding: 16px;
+    border-right: none;
+  }
+
+  .benefit:nth-last-child(2) {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .benefit-icon {
+    flex-shrink: 0;
   }
 
   .radio-row {

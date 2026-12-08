@@ -5,8 +5,58 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loginUser, registerPatient, getErrorMessage } from '../services/api.js';
 
-// The clinic's real daily slots (same list the server accepts) – shown as a timetable.
-const DAILY_SLOTS = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30'];
+// Small line icons (inline SVG, so no icon library is needed).
+const ICON_PROPS = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
+
+const CalendarIcon = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="3" y="5" width="18" height="16" rx="2" />
+    <path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4" />
+  </svg>
+);
+const VideoIcon = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="2.5" y="6" width="13" height="12" rx="2" />
+    <path d="M15.5 10.5 21 7.5v9l-5.5-3" />
+  </svg>
+);
+const UndoIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </svg>
+);
+const StethoscopeIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M6 3v6a5 5 0 0 0 10 0V3" />
+    <path d="M11 14v1.5a4.5 4.5 0 0 0 9 0V13" />
+    <circle cx="20" cy="11" r="2" />
+  </svg>
+);
+
+// Why patients should book with MediSlot – every point is a real feature of this app.
+const BENEFITS = [
+  {
+    icon: <CalendarIcon />,
+    title: 'Book in three quick steps',
+    text: 'Choose a doctor, a date and a time. Your appointment number appears straight away.',
+  },
+  {
+    icon: <VideoIcon />,
+    title: 'Consult from home and save 20%',
+    text: 'Video visits cost 80% of the normal fee – no travel, no waiting room.',
+  },
+  {
+    icon: <UndoIcon />,
+    title: 'Plans changed? Cancel online',
+    text: 'Cancel from “My appointments” at any time before check-in. No phone calls needed.',
+  },
+  {
+    icon: <StethoscopeIcon />,
+    title: 'Specialists under one roof',
+    text: 'Heart, skin, children’s health, ENT, women’s health, nerves, bones and general care.',
+  },
+];
 
 // Where each role lands after logging in.
 function homePathFor(role) {
@@ -92,22 +142,21 @@ export default function LoginPage() {
           See your doctor, <em>not</em> the waiting room.
         </h1>
         <p className="lead">
-          Pick a doctor, choose a half-hour slot and come in at your time. Or take the consultation by
-          video for 80% of the fee.
+          Book a fixed time with the right specialist, walk in when it is your turn, or skip the trip
+          completely with a video consultation.
         </p>
 
-        <div className="slot-board" aria-label="Daily appointment slots">
-          <div className="slot-board-head">
-            <span>Daily slots</span>
-            <span>30 min each</span>
-          </div>
-          <ol>
-            {DAILY_SLOTS.map((slot) => (
-              <li key={slot}>{slot}</li>
-            ))}
-          </ol>
-        </div>
-        <p className="slot-board-foot">Morning OPD · 09:00 – 13:00 · in-person or video</p>
+        <ul className="benefits">
+          {BENEFITS.map((benefit) => (
+            <li key={benefit.title} className="benefit">
+              <span className="benefit-icon">{benefit.icon}</span>
+              <div>
+                <h3>{benefit.title}</h3>
+                <p>{benefit.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="panel auth-card">
