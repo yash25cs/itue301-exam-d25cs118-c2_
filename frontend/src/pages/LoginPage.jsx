@@ -5,6 +5,9 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { loginUser, registerPatient, getErrorMessage } from '../services/api.js';
 
+// The clinic's real daily slots (same list the server accepts) – shown as a timetable.
+const DAILY_SLOTS = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30'];
+
 // Where each role lands after logging in.
 function homePathFor(role) {
   return role === 'doctor' ? '/doctor' : '/my-appointments';
@@ -83,20 +86,31 @@ export default function LoginPage() {
 
   return (
     <div className="auth-layout">
-      <section className="auth-intro">
-        <span className="brand-mark brand-mark-large" aria-hidden="true">+</span>
-        <h1>
-          Medi<strong>Slot</strong>
+      <section>
+        <p className="eyebrow">Outpatient appointments</p>
+        <h1 className="display">
+          See your doctor, <em>not</em> the waiting room.
         </h1>
-        <p className="lead">Book clinic appointments in under a minute.</p>
-        <ul className="feature-list">
-          <li>See doctors, specializations and fees</li>
-          <li>Pick an open time slot, in person or by video</li>
-          <li>Track and cancel your appointments anytime</li>
-        </ul>
+        <p className="lead">
+          Pick a doctor, choose a half-hour slot and come in at your time. Or take the consultation by
+          video for 80% of the fee.
+        </p>
+
+        <div className="slot-board" aria-label="Daily appointment slots">
+          <div className="slot-board-head">
+            <span>Daily slots</span>
+            <span>30 min each</span>
+          </div>
+          <ol>
+            {DAILY_SLOTS.map((slot) => (
+              <li key={slot}>{slot}</li>
+            ))}
+          </ol>
+        </div>
+        <p className="slot-board-foot">Morning OPD · 09:00 – 13:00 · in-person or video</p>
       </section>
 
-      <section className="card auth-card">
+      <section className="panel auth-card">
         <div className="tabs" role="tablist">
           <button
             type="button"
@@ -105,7 +119,7 @@ export default function LoginPage() {
             className={mode === 'login' ? 'tab active' : 'tab'}
             onClick={() => switchMode('login')}
           >
-            Login
+            Log in
           </button>
           <button
             type="button"
@@ -120,6 +134,15 @@ export default function LoginPage() {
 
         {/* key={mode} remounts the form when switching Login/Register, so its fade-in replays */}
         <form key={mode} onSubmit={handleSubmit} className="form fade-switch">
+          <div>
+            <h2>{mode === 'login' ? 'Welcome back' : 'Create a patient account'}</h2>
+            <p className="muted">
+              {mode === 'login'
+                ? 'Patients and doctors sign in here.'
+                : 'Doctor accounts are created by the clinic.'}
+            </p>
+          </div>
+
           {mode === 'register' && (
             <label className="field">
               <span>Full name</span>
@@ -178,7 +201,7 @@ export default function LoginPage() {
           {error && <p className="alert alert-error">{error}</p>}
 
           <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
-            {submitting ? 'Please wait…' : mode === 'login' ? 'Login' : 'Create patient account'}
+            {submitting ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}
           </button>
         </form>
 

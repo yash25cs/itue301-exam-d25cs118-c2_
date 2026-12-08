@@ -104,17 +104,18 @@ export default function MyAppointmentsPage() {
 
   return (
     <div className="page">
-      <header className="page-header">
+      <header className="page-head">
         <div>
+          <p className="eyebrow">Your visits</p>
           <h1>My appointments</h1>
           <p className="muted">Newest dates first. Use the filters to narrow the list.</p>
         </div>
-        <Link to="/book" className="btn btn-primary">
-          + Book appointment
+        <Link to="/book" className="btn btn-ink">
+          New appointment
         </Link>
       </header>
 
-      <div className="card filter-bar">
+      <div className="toolbar">
         <label className="field field-inline">
           <span>Status</span>
           <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
@@ -136,7 +137,7 @@ export default function MyAppointmentsPage() {
           </select>
         </label>
         {!loading && !error && (
-          <span className="muted filter-count">
+          <span className="toolbar-count">
             Showing {visibleAppointments.length} of {appointments.length}
           </span>
         )}
@@ -156,9 +157,9 @@ export default function MyAppointmentsPage() {
       )}
 
       {!loading && !error && appointments.length === 0 && (
-        <div className="empty-state card">
+        <div className="empty-state">
           <h2>No appointments yet</h2>
-          <p className="muted">When you book an appointment it will appear here.</p>
+          <p className="muted">When you book an appointment, its ticket will appear here.</p>
           <Link to="/book" className="btn btn-primary">
             Book your first appointment
           </Link>
@@ -166,7 +167,7 @@ export default function MyAppointmentsPage() {
       )}
 
       {!loading && !error && appointments.length > 0 && visibleAppointments.length === 0 && (
-        <div className="empty-state card">
+        <div className="empty-state">
           <h2>No matching appointments</h2>
           <p className="muted">No appointments match the selected filters.</p>
         </div>

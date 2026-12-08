@@ -46,7 +46,7 @@ Secrets and machine-specific settings (`MONGO_URI`, `JWT_SECRET`, `PORT`, `VITE_
 A presentational component only displays the props it is given and holds no business logic or API calls. `AppointmentCard` receives `appointmentNo, doctorName, date, timeSlot, visitType, status, fee, onCancel`. When Cancel is clicked it calls `onCancel(appointmentNo)`, and the parent page does the API call. This makes it reusable and easy to test.
 
 **11. How is the status colour decided?**
-`AppointmentCard.jsx` has a `STATUS_COLORS` object: booked→blue, checked-in→teal, in-consultation→orange, completed→green, cancelled→grey. The badge uses `style={{ backgroundColor: STATUS_COLORS[status] }}`. Adding a new status means adding one line to the object.
+`AppointmentCard.jsx` has a `STATUS_COLORS` object: booked→blue, checked-in→teal, in-consultation→orange, completed→green, cancelled→grey. The badge passes the colour to CSS as a variable: `style={{ '--status': STATUS_COLORS[status] }}`. The CSS uses that variable for the text and dot colour, and `color-mix()` makes a pale tint of it for the background. Adding a new status means adding one line to the object.
 
 **12. What is a controlled input?**
 An input whose `value` comes from React state and whose `onChange` updates that state. The booking form's doctor, date, time slot and visit type are all controlled through the `formData` state. React is the "single source of truth".

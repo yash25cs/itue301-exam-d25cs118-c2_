@@ -132,51 +132,52 @@ export default function DoctorPanel() {
 
   return (
     <div className="page">
-      <header className="page-header">
+      <header className="page-head">
         <div>
-          <h1>Doctor panel</h1>
+          <p className="eyebrow">Doctor panel · {profile.specialization}</p>
+          <h1>{profile.name}</h1>
           <p className="muted">
-            {profile.name} · {profile.specialization} · ₹{profile.consultationFee} per consultation
+            ₹{profile.consultationFee} per consultation · signed in as {user?.email}
           </p>
         </div>
       </header>
 
       {notice && <p className={notice.type === 'success' ? 'alert alert-success' : 'alert alert-error'}>{notice.text}</p>}
 
-      <section className="card availability-card">
+      <section className="panel availability-bar">
         <div>
-          <h2 className="section-title">Availability</h2>
-          <p className="muted">
-            Signed in as {user?.email}. When unavailable, patients cannot book new appointments with you.
-          </p>
+          <h2>Accepting new bookings</h2>
+          <p className="muted">When switched off, patients see you as unavailable and cannot book.</p>
         </div>
-        <div className="availability-control">
-          <span className={profile.isAvailable ? 'availability available' : 'availability unavailable'}>
-            {profile.isAvailable ? 'Available' : 'Unavailable'}
-          </span>
-          <button
-            type="button"
-            className={profile.isAvailable ? 'btn btn-outline' : 'btn btn-primary'}
-            onClick={toggleAvailability}
-            disabled={busyId === 'availability'}
-          >
-            {busyId === 'availability' ? 'Saving…' : profile.isAvailable ? 'Mark unavailable' : 'Mark available'}
-          </button>
-        </div>
+        {/* role="switch" + aria-checked tells screen readers this is an on/off toggle */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={profile.isAvailable}
+          className="switch"
+          onClick={toggleAvailability}
+          disabled={busyId === 'availability'}
+        >
+          <span className="switch-track" aria-hidden="true" />
+          {busyId === 'availability' ? 'Saving…' : profile.isAvailable ? 'Available' : 'Unavailable'}
+        </button>
       </section>
 
-      <section className="stat-row">
+      {/* One strip with a count per status (colour dot from STATUS_COLORS) */}
+      <section className="panel ledger">
         {['booked', 'checked-in', 'in-consultation', 'completed', 'cancelled'].map((status) => (
-          <div key={status} className="card stat-tile" style={{ borderTopColor: STATUS_COLORS[status] }}>
-            <span className="stat-value">{countByStatus(status)}</span>
-            <span className="muted">{status}</span>
+          <div key={status} className="ledger-cell">
+            <span className="ledger-value">{countByStatus(status)}</span>
+            <span className="ledger-label" style={{ '--status': STATUS_COLORS[status] }}>
+              {status}
+            </span>
           </div>
         ))}
       </section>
 
-      <section className="card">
-        <div className="list-header">
-          <h2 className="section-title">Appointments</h2>
+      <section className="panel">
+        <div className="register-head">
+          <h2>Appointment register</h2>
           <div className="segmented" role="group" aria-label="Filter appointments">
             {FILTERS.map((option) => (
               <button
@@ -192,19 +193,19 @@ export default function DoctorPanel() {
         </div>
 
         {visibleAppointments.length === 0 ? (
-          <p className="muted empty-inline">No appointments in this view.</p>
+          <p className="empty-inline">No appointments in this view.</p>
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Appointment</th>
-                  <th>Patient</th>
-                  <th>Date</th>
                   <th>Time</th>
+                  <th>Date</th>
+                  <th>Patient</th>
                   <th>Visit</th>
+                  <th>Appointment</th>
                   <th>Status</th>
-                  <th>Action</th>
+                  <th>Next step</th>
                 </tr>
               </thead>
               <tbody>
@@ -212,15 +213,15 @@ export default function DoctorPanel() {
                   const nextStatus = NEXT_STATUS[appointment.status];
                   return (
                     <tr key={appointment._id}>
-                      <td className="mono">{appointment.appointmentNo}</td>
-                      <td>{appointment.patientId?.name || '—'}</td>
+                      <td className="time-cell">{appointment.timeSlot}</td>
                       <td>{formatDate(appointment.date)}</td>
-                      <td>{appointment.timeSlot}</td>
+                      <td>{appointment.patientId?.name || '—'}</td>
                       <td>
-                        {appointment.visitType === 'video' ? <span className="tag tag-video">VIDEO</span> : 'In-person'}
+                        {appointment.visitType === 'video' ? <span className="tag-video">VIDEO</span> : 'In-person'}
                       </td>
+                      <td className="mono">{appointment.appointmentNo}</td>
                       <td>
-                        <span className="status-badge" style={{ backgroundColor: STATUS_COLORS[appointment.status] }}>
+                        <span className="status-badge" style={{ '--status': STATUS_COLORS[appointment.status] }}>
                           {appointment.status}
                         </span>
                       </td>
@@ -228,14 +229,14 @@ export default function DoctorPanel() {
                         {nextStatus ? (
                           <button
                             type="button"
-                            className="btn btn-primary btn-small"
+                            className="btn btn-ink btn-small"
                             disabled={busyId === appointment._id}
                             onClick={() => moveToNextStatus(appointment)}
                           >
                             {busyId === appointment._id ? 'Saving…' : NEXT_ACTION_LABEL[nextStatus]}
                           </button>
                         ) : (
-                          <span className="muted">No action</span>
+                          <span className="muted">—</span>
                         )}
                       </td>
                     </tr>

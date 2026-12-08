@@ -1,6 +1,7 @@
 // pages/BookAppointmentPage.jsx  (route: "/book", patients only)
 // A controlled form: every input's value comes from React state and every
-// keystroke/click updates that state.
+// change updates that state. Doctor, time slot and visit type are radio inputs,
+// the date is a date picker – all four are read from the single `formData` object.
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -16,6 +17,13 @@ function todayAsInputValue() {
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
   return `${now.getFullYear()}-${month}-${day}`;
+}
+
+// "2026-12-20" (date input value) -> "20/12/2026" for the summary slip.
+function inputDateToDisplay(value) {
+  if (!value) return '—';
+  const [year, month, day] = value.split('-');
+  return `${day}/${month}/${year}`;
 }
 
 export default function BookAppointmentPage() {
@@ -53,20 +61,14 @@ export default function BookAppointmentPage() {
 
   // ----- Values DERIVED during rendering (not stored in state) -----
   const selectedDoctor = doctors.find((doctor) => doctor._id === formData.doctorId);
+  const consultationFee = selectedDoctor ? selectedDoctor.consultationFee : 0;
   // In-person = full fee, video = 80% rounded to the nearest rupee.
-  const payableFee = selectedDoctor
-    ? formData.visitType === 'video'
-      ? Math.round(selectedDoctor.consultationFee * 0.8)
-      : selectedDoctor.consultationFee
-    : 0;
+  const payableFee = formData.visitType === 'video' ? Math.round(consultationFee * 0.8) : consultationFee;
 
-  function updateField(name, value) {
-    setFormData({ ...formData, [name]: value });
-    setResult(null);
-  }
-
+  // One change handler for every input; the input's "name" says which field it is.
   function handleChange(event) {
-    updateField(event.target.name, event.target.value);
+    setFormData({ ...formData, [event.target.name]: event.target.value });
+    setResult(null);
   }
 
   async function handleSubmit(event) {
@@ -85,7 +87,7 @@ export default function BookAppointmentPage() {
       const response = await bookAppointment(token, formData);
       setResult({
         type: 'success',
-        text: `Appointment booked! Your appointment number is ${response.data.appointmentNo}.`,
+        text: `Booked. Your appointment number is ${response.data.appointmentNo}.`,
       });
       setFormData({ ...formData, timeSlot: '' }); // the slot just booked is no longer free
     } catch (err) {
@@ -102,10 +104,11 @@ export default function BookAppointmentPage() {
 
   return (
     <div className="page">
-      <header className="page-header">
+      <header className="page-head">
         <div>
-          <h1>Book an appointment</h1>
-          <p className="muted">Choose a doctor, date and time. Video consultations cost 20% less.</p>
+          <p className="eyebrow">New appointment</p>
+          <h1>Book a consultation</h1>
+          <p className="muted">Three steps. The fee on the slip updates as you choose.</p>
         </div>
       </header>
 
@@ -113,85 +116,85 @@ export default function BookAppointmentPage() {
       {doctorsError && <p className="alert alert-error">{doctorsError}</p>}
 
       {!doctorsLoading && !doctorsError && (
-        <div className="booking-layout">
-          {/* Doctor directory – clicking an available doctor selects them */}
-          <section>
-            <h2 className="section-title">Our doctors</h2>
-            <div className="doctor-grid">
-              {doctors.map((doctor) => (
-                <button
-                  type="button"
-                  key={doctor._id}
-                  className={`card doctor-card${formData.doctorId === doctor._id ? ' selected' : ''}`}
-                  disabled={!doctor.isAvailable}
-                  onClick={() => updateField('doctorId', doctor._id)}
-                >
-                  <span className={doctor.isAvailable ? 'availability available' : 'availability unavailable'}>
-                    {doctor.isAvailable ? 'Available' : 'Unavailable'}
-                  </span>
-                  <strong>{doctor.name}</strong>
-                  <span className="muted">{doctor.specialization}</span>
-                  <span className="doctor-fee">₹{doctor.consultationFee}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <form className="card form booking-form" onSubmit={handleSubmit}>
-            <h2 className="section-title">Appointment details</h2>
-
-            <label className="field">
-              <span>Doctor</span>
-              <select name="doctorId" value={formData.doctorId} onChange={handleChange} required>
-                <option value="">Select a doctor</option>
-                {doctors.map((doctor) => (
-                  <option key={doctor._id} value={doctor._id} disabled={!doctor.isAvailable}>
-                    {doctor.name} – {doctor.specialization}
-                    {doctor.isAvailable ? '' : ' (unavailable)'}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {selectedDoctor && (
-              <div className="doctor-summary">
-                <div>
-                  <span className="muted">Specialization</span>
-                  <strong>{selectedDoctor.specialization}</strong>
-                </div>
-                <div>
-                  <span className="muted">Consultation fee</span>
-                  <strong>₹{selectedDoctor.consultationFee}</strong>
-                </div>
-              </div>
-            )}
-
-            <label className="field">
-              <span>Date</span>
-              <input type="date" name="date" value={formData.date} min={todayAsInputValue()} onChange={handleChange} required />
-            </label>
-
-            <fieldset className="field">
-              <legend>Time slot</legend>
-              <div className="slot-grid">
-                {TIME_SLOTS.map((slot) => (
-                  <button
-                    type="button"
-                    key={slot}
-                    className={formData.timeSlot === slot ? 'slot selected' : 'slot'}
-                    aria-pressed={formData.timeSlot === slot}
-                    onClick={() => updateField('timeSlot', slot)}
-                  >
-                    {slot}
-                  </button>
-                ))}
+        <form className="booking-layout" onSubmit={handleSubmit}>
+          <div className="steps">
+            {/* Step 1: doctor (radio inputs shown as a list) */}
+            <fieldset className="step">
+              <legend className="step-head">
+                <span className="step-no">01</span>
+                <h2>Choose a doctor</h2>
+              </legend>
+              <div className="panel doctor-list">
+                {doctors.map((doctor) => {
+                  const isSelected = formData.doctorId === doctor._id;
+                  const rowClass = `doctor-row${isSelected ? ' selected' : ''}${doctor.isAvailable ? '' : ' disabled'}`;
+                  return (
+                    <label key={doctor._id} className={rowClass}>
+                      <input
+                        type="radio"
+                        name="doctorId"
+                        value={doctor._id}
+                        checked={isSelected}
+                        disabled={!doctor.isAvailable}
+                        onChange={handleChange}
+                      />
+                      <span>
+                        <span className="doctor-name">{doctor.name}</span>
+                        <span className="doctor-speciality">{doctor.specialization}</span>
+                      </span>
+                      <span className={doctor.isAvailable ? 'availability available' : 'availability unavailable'}>
+                        {doctor.isAvailable ? 'Available' : 'Unavailable'}
+                      </span>
+                      <span className="doctor-fee">₹{doctor.consultationFee}</span>
+                    </label>
+                  );
+                })}
               </div>
             </fieldset>
 
-            <fieldset className="field">
-              <legend>Visit type</legend>
+            {/* Step 2: date and time slot */}
+            <fieldset className="step">
+              <legend className="step-head">
+                <span className="step-no">02</span>
+                <h2>Pick a date and time</h2>
+              </legend>
+              <div className="form">
+                <label className="field date-input">
+                  <span>Date</span>
+                  <input
+                    type="date"
+                    name="date"
+                    value={formData.date}
+                    min={todayAsInputValue()}
+                    onChange={handleChange}
+                    required
+                  />
+                </label>
+                <div className="slot-grid" role="radiogroup" aria-label="Time slot">
+                  {TIME_SLOTS.map((slot) => (
+                    <label key={slot} className="slot">
+                      <input
+                        type="radio"
+                        name="timeSlot"
+                        value={slot}
+                        checked={formData.timeSlot === slot}
+                        onChange={handleChange}
+                      />
+                      <span>{slot}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </fieldset>
+
+            {/* Step 3: visit type */}
+            <fieldset className="step">
+              <legend className="step-head">
+                <span className="step-no">03</span>
+                <h2>How will you attend?</h2>
+              </legend>
               <div className="radio-row">
-                <label className={formData.visitType === 'in-person' ? 'radio-card selected' : 'radio-card'}>
+                <label>
                   <input
                     type="radio"
                     name="visitType"
@@ -199,9 +202,12 @@ export default function BookAppointmentPage() {
                     checked={formData.visitType === 'in-person'}
                     onChange={handleChange}
                   />
-                  In-person
+                  <span>
+                    <strong>In-person</strong>
+                    <small>Visit the clinic · full fee</small>
+                  </span>
                 </label>
-                <label className={formData.visitType === 'video' ? 'radio-card selected' : 'radio-card'}>
+                <label>
                   <input
                     type="radio"
                     name="visitType"
@@ -209,12 +215,51 @@ export default function BookAppointmentPage() {
                     checked={formData.visitType === 'video'}
                     onChange={handleChange}
                   />
-                  Video (80% fee)
+                  <span>
+                    <strong>Video call</strong>
+                    <small>From home · 80% of the fee</small>
+                  </span>
                 </label>
               </div>
             </fieldset>
+          </div>
 
-            <div className="fee-box">
+          {/* Summary slip: everything here is derived from formData + selectedDoctor */}
+          <aside className="panel slip">
+            <p className="eyebrow">Appointment slip</p>
+            <h2 className="slip-title">{selectedDoctor ? selectedDoctor.name : 'No doctor chosen'}</h2>
+
+            <dl className="slip-lines">
+              <div>
+                <dt>Speciality</dt>
+                <dd>{selectedDoctor ? selectedDoctor.specialization : '—'}</dd>
+              </div>
+              <div>
+                <dt>Date</dt>
+                <dd>{inputDateToDisplay(formData.date)}</dd>
+              </div>
+              <div>
+                <dt>Time</dt>
+                <dd>{formData.timeSlot || '—'}</dd>
+              </div>
+              <div>
+                <dt>Visit</dt>
+                <dd>{formData.visitType === 'video' ? 'Video call' : 'In-person'}</dd>
+              </div>
+            </dl>
+
+            <div className="leader">
+              <span>Consultation fee</span>
+              <span>{selectedDoctor ? `₹${consultationFee}` : '—'}</span>
+            </div>
+            {formData.visitType === 'video' && selectedDoctor && (
+              <div className="leader">
+                <span>Video (pay 80%)</span>
+                <span>−₹{consultationFee - payableFee}</span>
+              </div>
+            )}
+
+            <div className="slip-total">
               <span>Payable fee</span>
               <strong>{selectedDoctor ? `₹${payableFee}` : '—'}</strong>
             </div>
@@ -229,8 +274,8 @@ export default function BookAppointmentPage() {
             <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
               {submitting ? 'Booking…' : 'Book appointment'}
             </button>
-          </form>
-        </div>
+          </aside>
+        </form>
       )}
     </div>
   );

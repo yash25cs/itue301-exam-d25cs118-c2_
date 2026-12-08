@@ -50,11 +50,24 @@ Patients register, browse doctors, and book, filter and cancel appointments. Doc
 - 60-second node-cache with an `X-Cache` header.
 - An EventEmitter SMS reminder that never delays the HTTP response.
 
+## Design
+
+The interface uses a **"clinic paper"** style instead of a generic dashboard template:
+
+- **Background:** white and light-blue "chart paper" (a faint 24px grid).
+- **Colours:** navy ink for text and structure, teal used only for actions.
+- **Type:** headings and large numbers in **Newsreader** (serif), body text in **IBM Plex Sans**, and times, fees and appointment numbers in **IBM Plex Mono**. The fonts are self-hosted through `@fontsource` npm packages, so they work offline.
+- **Appointment cards** are tickets: a stub with the day and time, a perforated edge, and a status tag tinted from the `STATUS_COLORS` map.
+- **Booking page:** three numbered steps (doctor, date and time, visit type) built from real radio inputs, next to an **appointment slip** that works like a receipt. It shows the consultation fee, the video reduction and the payable total.
+- **Doctor Panel:** an on/off availability switch, one strip of status counts, and an appointment register table.
+- **Login page:** shows the clinic's actual daily slot timetable instead of marketing filler.
+- **No gradients or glass effects.** Rounded corners and shadows are kept subtle.
+
 ## Technology stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 19 + Vite, JavaScript/JSX, React Router DOM, `useState` / `useEffect` / `useContext`, `React.lazy` + `Suspense`, Axios, plain CSS |
+| Frontend | React 19 + Vite, JavaScript/JSX, React Router DOM, `useState` / `useEffect` / `useContext`, `React.lazy` + `Suspense`, Axios, plain CSS, `@fontsource` fonts (Newsreader, IBM Plex Sans/Mono) |
 | Backend | Node.js, Express 5, Mongoose 9, jsonwebtoken, bcrypt, node-cache, Node.js `EventEmitter`, dotenv, cors |
 | Database | MongoDB (database `medislot`, collections `users`, `doctors`, `appointments`) |
 | Tooling | Postman collection, automated API test script (`npm run test:api`) |
@@ -294,13 +307,13 @@ All three use `timestamps: true`.
 | `AuthContext.jsx` | Global `user, token, role, login(), logout()`, persisted to localStorage. |
 | `ProtectedRoute.jsx` | Not logged in → `/`. Wrong role → own home (`/doctor` or `/my-appointments`). |
 | `NavBar.jsx` | Role-based `<Link>`s, logout, and a responsive menu toggle. |
-| `AppointmentCard.jsx` | Presentational card: DD/MM/YYYY date, `STATUS_COLORS` map, VIDEO tag, Cancel only when booked → `onCancel(appointmentNo)`. |
+| `AppointmentCard.jsx` | Presentational ticket card: DD/MM/YYYY date, `STATUS_COLORS` map (passed to CSS as `--status`), VIDEO tag, Cancel only when booked → `onCancel(appointmentNo)`. |
 | `ConfirmDialog.jsx` | Modal shown before cancellation. |
 | `LoginPage.jsx` | Login, plus patient registration (phone locked to 10 digits in `handleChange`). |
 | `App.jsx` page transition | `<div key={location.pathname} className="page-transition">` around `<Routes>`. A new key on every navigation remounts the div, so the CSS `page-enter` keyframe animation replays. |
-| `BookAppointmentPage.jsx` | Doctor directory with availability, a controlled form, slot buttons, and a live fee derived during render. |
+| `BookAppointmentPage.jsx` | Controlled form built from radio inputs (doctor, time slot, visit type) and a date picker. All four are read from one `formData` state object. The appointment slip shows the live fee, derived during render. |
 | `MyAppointmentsPage.jsx` | Fetches once with the JWT; loading, empty and error states; two combined client-side filters; cancel updates state from the response. |
-| `DoctorPanel.jsx` | Lazy-loaded. Availability toggle, status counts, and a "next status" button per appointment. |
+| `DoctorPanel.jsx` | Lazy-loaded. Availability switch (`role="switch"`), a strip of status counts, and an appointment register with a "next step" button per appointment. |
 | `services/api.js` | One Axios instance plus one function per endpoint; `isUnauthorized()` and `getErrorMessage()` helpers. |
 
 ## Richardson Maturity Model
@@ -346,19 +359,20 @@ The "before" build was made by temporarily replacing the `lazy()` line with a no
 
 | Build | JS files produced | Main bundle `index-*.js` | Main gzip | DoctorPanel chunk |
 |---|---|---|---|---|
-| **Before** (normal import) | 1 | **340.49 kB** | **109.47 kB** | – (inside the main bundle) |
-| **After** (`React.lazy`) | 2 | **337.50 kB** | **109.26 kB** | `DoctorPanel-*.js` **5.01 kB** (gzip 1.75 kB) |
-| **Difference** | +1 chunk | **−2.99 kB (−0.9%)** | **−0.21 kB** | downloaded only by doctors |
+| **Before** (normal import) | 1 | **342.91 kB** | **110.08 kB** | – (inside the main bundle) |
+| **After** (`React.lazy`) | 2 | **340.06 kB** | **109.86 kB** | `DoctorPanel-*.js` **4.87 kB** (gzip 1.75 kB) |
+| **Difference** | +1 chunk | **−2.85 kB (−0.8%)** | **−0.22 kB** | downloaded only by doctors |
 
 Raw "after" output:
 ```
 dist/index.html                        0.57 kB │ gzip:   0.34 kB
-dist/assets/index-D6WserbQ.css        12.07 kB │ gzip:   3.04 kB
-dist/assets/DoctorPanel-CLSchIRU.js    5.01 kB │ gzip:   1.75 kB
-dist/assets/index-BF0gw1do.js        337.50 kB │ gzip: 109.26 kB
+(… 84 self-hosted font files (.woff/.woff2) from @fontsource omitted …)
+dist/assets/index-DkCHrwFf.css        34.67 kB │ gzip:   6.45 kB
+dist/assets/DoctorPanel-B3Y0LJ53.js    4.87 kB │ gzip:   1.75 kB
+dist/assets/index-T20Zmx8P.js        340.06 kB │ gzip: 109.86 kB
 ```
 
-**Interpretation:** the split works. DoctorPanel is a separate file, and patients never download it. The saving is small here because DoctorPanel itself is small; most of the 337.5 kB is React, React Router and Axios, which every page needs. The separate chunk (5.01 kB) is a little larger than the amount removed from the main bundle (2.99 kB), because a split chunk carries its own module wrapper and import code. The technique pays off when the lazily loaded part is large (charts, editors, admin dashboards). The same pattern then keeps the first load fast for the majority of users.
+**Interpretation:** the split works. DoctorPanel is a separate file, and patients never download it. The saving is small here because DoctorPanel itself is small; most of the 340 kB is React, React Router and Axios, which every page needs. The separate chunk (4.87 kB) is a little larger than the amount removed from the main bundle (2.85 kB), because a split chunk carries its own module wrapper and import code. The technique pays off when the lazily loaded part is large (charts, editors, admin dashboards). The same pattern then keeps the first load fast for the majority of users.
 
 ### How to reproduce the "before" measurement yourself
 1. In `frontend/src/App.jsx`, temporarily replace the lazy line with a normal import:

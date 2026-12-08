@@ -4,6 +4,20 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
+// The MediSlot logo: a plus sign made of four "slots" around a centre square.
+function BrandMark() {
+  return (
+    <svg className="brand-mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <rect width="30" height="30" rx="7" fill="#0f1e33" />
+      <rect x="12" y="5" width="6" height="6" rx="1.5" fill="#7fd1c7" />
+      <rect x="12" y="19" width="6" height="6" rx="1.5" fill="#7fd1c7" />
+      <rect x="5" y="12" width="6" height="6" rx="1.5" fill="#7fd1c7" />
+      <rect x="19" y="12" width="6" height="6" rx="1.5" fill="#7fd1c7" />
+      <rect x="12" y="12" width="6" height="6" rx="1.5" fill="#ffffff" />
+    </svg>
+  );
+}
+
 export default function NavBar() {
   const { user, role, logout } = useAuth();
   const location = useLocation();
@@ -13,11 +27,11 @@ export default function NavBar() {
   // Links depend on who is logged in.
   const links =
     role === 'doctor'
-      ? [{ to: '/doctor', label: 'Doctor Panel' }]
+      ? [{ to: '/doctor', label: 'Doctor panel' }]
       : role === 'patient'
         ? [
-            { to: '/book', label: 'Book Appointment' },
-            { to: '/my-appointments', label: 'My Appointments' },
+            { to: '/book', label: 'Book appointment' },
+            { to: '/my-appointments', label: 'My appointments' },
           ]
         : [];
 
@@ -28,12 +42,12 @@ export default function NavBar() {
   }
 
   return (
-    <header className="navbar">
-      <div className="navbar-inner">
-        <Link to={user ? (role === 'doctor' ? '/doctor' : '/my-appointments') : '/'} className="brand">
-          <span className="brand-mark" aria-hidden="true">+</span>
+    <header className="topbar">
+      <div className="topbar-inner">
+        <Link to={user ? (role === 'doctor' ? '/doctor' : '/my-appointments') : '/'} className="wordmark">
+          <BrandMark />
           <span>
-            Medi<strong>Slot</strong>
+            Medi<em>slot</em>
           </span>
         </Link>
 
@@ -41,11 +55,10 @@ export default function NavBar() {
           <button
             type="button"
             className="menu-toggle"
-            aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            ☰
+            {menuOpen ? 'Close' : 'Menu'}
           </button>
         )}
 
@@ -62,10 +75,11 @@ export default function NavBar() {
               </Link>
             ))}
             <span className="nav-user">
-              {user.name} <span className="role-chip">{role}</span>
+              {user.name}
+              <small>{role}</small>
             </span>
-            <button type="button" className="btn btn-outline btn-small" onClick={handleLogout}>
-              Logout
+            <button type="button" className="btn btn-outline btn-small nav-logout" onClick={handleLogout}>
+              Log out
             </button>
           </nav>
         )}
